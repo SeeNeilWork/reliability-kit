@@ -92,7 +92,8 @@ pip install -e .          # from a clone of this repo (Python 3.11+)
 relkit demo               # see the story above
 ```
 
-Wrap your own job. These five lines are the whole integration:
+Wrap your own job. The code change is just these few lines, plus a small YAML config file (see
+the config reference below):
 
 ```python
 from relkit import run
