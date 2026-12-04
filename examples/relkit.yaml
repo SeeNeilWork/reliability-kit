@@ -1,0 +1,25 @@
+# Example relkit config. Relative paths are resolved from this file's folder.
+state_file: relkit-state.sqlite      # SQLite file shared by your jobs and the watchdog
+state_stale_after: 48h               # alert if no job has written to the state file for this long
+watchdog_stale_after: 1h             # `relkit status` warns if the watchdog has not run for this long
+
+alerts:
+  escalate_after: 3                  # unchanged checks before one escalation alert (0 = never)
+  notify:
+    - console
+    - file: alerts.log
+    # - apprise_env: RELKIT_APPRISE_URL   # read an Apprise URL from an environment variable
+
+jobs:
+  nightly-extract:
+    cron: "0 2 * * *"                # 02:00 UTC every day (or use `every: 24h`)
+    grace: 30m                       # how late a run may start before it counts as missed
+    max_duration: 1h                 # longer = overdue; longer than max_duration + grace = timed out
+    consecutive_failures: 2          # this many failed runs in a row is critical
+    checks:
+      output_file: out/sableford-claims.csv
+      min_rows: 300
+      required_columns: [claim_id, patient_ref, service_date, payer_id, billed_amount]
+      max_blank_share:
+        payer_id: 0.05               # at most 5% of payer_id values may be blank
+      max_file_age: 30m              # the output file must have been written recently

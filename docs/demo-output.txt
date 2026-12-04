@@ -1,0 +1,131 @@
+relkit demo: Sableford Family Medicine nightly claims extract
+All data is synthetic and time is simulated (no real waiting). Times are UTC.
+
+Job nightly-extract: cron '0 2 * * *' (UTC), grace 30m, max duration 1h.
+Output checks: at least 300 rows, 5 required columns, payer_id at most 5% blank, file under 30m old.
+Watchdog: checks every hour at :15. Unchanged findings stay quiet; escalation after 3 unchanged checks.
+
+Night 1 (2026-03-02): a normal run
+  03-02 02:00  job started
+  03-02 02:04  job finished: ok, 412 rows
+  03-02 02:15 to 03-03 01:15  watchdog: all clear (24 checks)
+
+Night 2 (2026-03-03): the job hangs
+  03-03 02:00  job started, then hangs (no finish is ever recorded)
+  03-03 02:15  watchdog: all clear
+  03-03 03:15  watchdog: SENT new alert
+    ALERT  WARNING nightly-extract: run overdue
+           Still running after 1h 15m; it should finish within 1h.
+  03-03 04:15  watchdog: SENT changed alert
+    ALERT  CRITICAL nightly-extract: run timed out (hung)
+           The run that started 2026-03-03 02:00 UTC has not finished after 2h 15m (limit 1h plus 30m grace). It is now recorded as timed out.
+  03-03 05:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 1 of 3 before escalation)
+  03-03 06:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 2 of 3 before escalation)
+  03-03 07:15  watchdog: SENT escalated alert
+    ALERT  ESCALATED nightly-extract: run timed out (hung) is still unresolved
+           The run that started 2026-03-03 02:00 UTC never reported finishing and was recorded as timed out.
+           First alerted 2026-03-03 04:15 UTC; unchanged for 3 more watchdog checks.
+  03-03 08:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 4, already escalated)
+  03-03 09:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 5, already escalated)
+  03-03 10:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 6, already escalated)
+  03-03 11:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 7, already escalated)
+  03-03 12:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 8, already escalated)
+  03-03 13:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 9, already escalated)
+  03-03 14:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 10, already escalated)
+  03-03 15:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 11, already escalated)
+  03-03 16:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 12, already escalated)
+  03-03 17:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 13, already escalated)
+  03-03 18:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 14, already escalated)
+  03-03 19:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 15, already escalated)
+  03-03 20:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 16, already escalated)
+  03-03 21:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 17, already escalated)
+  03-03 22:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 18, already escalated)
+  03-03 23:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 19, already escalated)
+  03-04 00:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 20, already escalated)
+  03-04 01:15  watchdog: SUPPRESSED nightly-extract: run timed out (hung) (unchanged, repeat 21, already escalated)
+
+Night 3 (2026-03-04): the job "succeeds" but writes only 12 rows
+  03-04 02:00  job started
+  03-04 02:01  job finished: ok_but_suspect, 12 rows: only 12 rows (expected at least 300)
+  03-04 02:15  watchdog: SENT changed alert
+    ALERT  WARNING nightly-extract: suspect output
+           The run that started 2026-03-04 02:00 UTC finished, but its output looks wrong: only 12 rows (expected at least 300)
+  03-04 03:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 1 of 3 before escalation)
+  03-04 04:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 2 of 3 before escalation)
+  03-04 05:15  watchdog: SENT escalated alert
+    ALERT  ESCALATED nightly-extract: suspect output is still unresolved
+           The run that started 2026-03-04 02:00 UTC finished, but its output looks wrong: only 12 rows (expected at least 300)
+           First alerted 2026-03-04 02:15 UTC; unchanged for 3 more watchdog checks.
+  03-04 06:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 4, already escalated)
+  03-04 07:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 5, already escalated)
+  03-04 08:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 6, already escalated)
+  03-04 09:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 7, already escalated)
+  03-04 10:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 8, already escalated)
+  03-04 11:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 9, already escalated)
+  03-04 12:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 10, already escalated)
+  03-04 13:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 11, already escalated)
+  03-04 14:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 12, already escalated)
+  03-04 15:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 13, already escalated)
+  03-04 16:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 14, already escalated)
+  03-04 17:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 15, already escalated)
+  03-04 18:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 16, already escalated)
+  03-04 19:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 17, already escalated)
+  03-04 20:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 18, already escalated)
+  03-04 21:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 19, already escalated)
+  03-04 22:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 20, already escalated)
+  03-04 23:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 21, already escalated)
+  03-05 00:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 22, already escalated)
+  03-05 01:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 23, already escalated)
+
+Night 4 (2026-03-05): the job does not run at all
+  03-05 02:00  nothing starts (its scheduled task was left disabled)
+  03-05 02:15  watchdog: SUPPRESSED nightly-extract: suspect output (unchanged, repeat 24, already escalated)
+  03-05 03:15  watchdog: SENT changed alert
+    ALERT  WARNING nightly-extract: missed run
+           A run was due at 2026-03-05 02:00 UTC and none started within the 30m grace period. The last run started 2026-03-04 02:00 UTC.
+  03-05 04:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 1 of 3 before escalation)
+  03-05 05:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 2 of 3 before escalation)
+  03-05 06:15  watchdog: SENT escalated alert
+    ALERT  ESCALATED nightly-extract: missed run is still unresolved
+           A run was due at 2026-03-05 02:00 UTC and none started within the 30m grace period. The last run started 2026-03-04 02:00 UTC.
+           First alerted 2026-03-05 03:15 UTC; unchanged for 3 more watchdog checks.
+  03-05 07:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 4, already escalated)
+  03-05 08:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 5, already escalated)
+  03-05 09:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 6, already escalated)
+  03-05 10:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 7, already escalated)
+  03-05 11:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 8, already escalated)
+  03-05 12:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 9, already escalated)
+  03-05 13:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 10, already escalated)
+  03-05 14:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 11, already escalated)
+  03-05 15:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 12, already escalated)
+  03-05 16:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 13, already escalated)
+  03-05 17:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 14, already escalated)
+  03-05 18:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 15, already escalated)
+  03-05 19:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 16, already escalated)
+  03-05 20:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 17, already escalated)
+  03-05 21:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 18, already escalated)
+  03-05 22:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 19, already escalated)
+  03-05 23:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 20, already escalated)
+  03-06 00:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 21, already escalated)
+  03-06 01:15  watchdog: SUPPRESSED nightly-extract: missed run (unchanged, repeat 22, already escalated)
+
+Night 5 (2026-03-06): the job is fixed and runs normally
+  03-06 02:00  job started
+  03-06 02:04  job finished: ok, 405 rows
+  03-06 02:15  watchdog: SENT recovered alert
+    ALERT  RECOVERED nightly-extract: missed run has cleared
+           nightly-extract looks healthy again. The problem was first alerted 2026-03-05 03:15 UTC.
+
+Final `relkit status`:
+
+  relkit status at 2026-03-06 02:15 UTC
+
+  Watchdog: last ran 2026-03-06 02:15 UTC (0s ago).
+
+  JOB              LAST RUN              RESULT                 NEXT EXPECTED         OPEN FINDING
+  ---------------  --------------------  ---------------------  --------------------  ------------
+  nightly-extract  2026-03-06 02:00 UTC  ok, 405 rows, took 4m  2026-03-07 02:00 UTC  none
+
+  No open findings.
+
+Totals: 97 watchdog checks, 8 alerts sent, 64 repeats suppressed.
