@@ -98,8 +98,8 @@ Wrap your own job. These five lines are the whole integration:
 from relkit import run
 
 with run("nightly-extract", config="relkit.yaml") as r:
-    r.rows = build_my_extract()      # your existing code; report a row count if you have one
-    r.output_file = "out/claims.csv" # optional; otherwise the config's output_file is used
+    r.rows = build_my_extract()  # your existing code; report a row count if you have one
+    r.output_file = "out/claims.csv"  # optional; otherwise the config's output_file is used
 ```
 
 Or use the decorator:
@@ -107,9 +107,9 @@ Or use the decorator:
 ```python
 from relkit import monitored
 
+
 @monitored("nightly-extract", config="relkit.yaml", rows_from=len)
-def build_my_extract() -> list[dict]:
-    ...
+def build_my_extract() -> list[dict]: ...
 ```
 
 Then schedule the watchdog separately, for example every 15 minutes:
